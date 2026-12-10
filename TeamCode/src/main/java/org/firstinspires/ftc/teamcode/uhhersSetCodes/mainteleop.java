@@ -6,7 +6,10 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.uhhersSetCodes.subsystems.Drive;
+import org.firstinspires.ftc.teamcode.uhhersSetCodes.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.uhhersSetCodes.subsystems.Odometry;
+import org.firstinspires.ftc.teamcode.uhhersSetCodes.subsystems.Shooter;
+import org.firstinspires.ftc.teamcode.uhhersSetCodes.subsystems.Turret;
 
 @TeleOp(name="uhhersOP", group="Linear OpMode")
 public class mainteleop extends LinearOpMode {
@@ -17,6 +20,9 @@ public class mainteleop extends LinearOpMode {
 
         Drive drive = new Drive(hardwareMap);
         Odometry odometry = new Odometry(hardwareMap);
+        Shooter shooter = new Shooter(hardwareMap);
+        Intake intake = new Intake(hardwareMap);
+        Turret turret = new Turret(hardwareMap);
 
         final double stickDeadband = 0.05;
 
@@ -25,6 +31,7 @@ public class mainteleop extends LinearOpMode {
 
         while (opModeIsActive()) {
             odometry.update();
+            shooter.update();
 
             if (gamepad1.options) odometry.resetHeading();
 
@@ -39,13 +46,36 @@ public class mainteleop extends LinearOpMode {
                 drive.driveRobotCentric(sx, sy, turn);
             }
 
+            if (gamepad2.right_trigger > 0.5) {
+                shooter.spinUp();
+            } else {
+                shooter.stop();
+            }
+
+            if (gamepad2.left_bumper) {
+                intake.run(-1);
+            } else if (gamepad2.left_trigger > 0.05) {
+                intake.run(gamepad2.left_trigger);
+            } else {
+                intake.stop();
+            }
+
+            double turretInput = gamepad2.left_stick_x;
+            turret.setPower(Math.abs(turretInput) > stickDeadband ? turretInput : 0);
+
             telemetry.addData("Mode", fieldCentric ? "FIELD-CENTRIC" : "ROBOT-CENTRIC");
             telemetry.addData("X right (in)", odometry.x());
             telemetry.addData("Y forward (in)", odometry.y());
             telemetry.addData("Heading (deg)", odometry.headingDegrees());
+            telemetry.addData("Shooter VELOCITY", shooter.getVelocity());
+            telemetry.addData("TARGET shooter", Shooter.targetShooter);
+            telemetry.addData("Intake VELOCITY", intake.getVelocity());
             telemetry.update();
         }
 
         drive.stop();
+        shooter.stop();
+        intake.stop();
+        turret.stop();
     }
 }
