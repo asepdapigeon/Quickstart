@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.uhhersSetCodes;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.uhhersSetCodes.subsystems.Drive;
 import org.firstinspires.ftc.teamcode.uhhersSetCodes.subsystems.Intake;
@@ -11,12 +10,15 @@ import org.firstinspires.ftc.teamcode.uhhersSetCodes.subsystems.Odometry;
 import org.firstinspires.ftc.teamcode.uhhersSetCodes.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.uhhersSetCodes.subsystems.Turret;
 
-@TeleOp(name="uhhersOP", group="Linear OpMode")
-public class mainteleop extends LinearOpMode {
+public abstract class mainteleop extends LinearOpMode {
+    protected Turret.Team team;
+    protected boolean fieldCentric = true;
+    protected double startX;
+    protected double startY;
+    protected double startHeading;
+
     public void runOpMode() {
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
-
-        final boolean fieldCentric = true;
 
         Drive drive = new Drive(hardwareMap);
         Odometry odometry = new Odometry(hardwareMap);
@@ -27,13 +29,14 @@ public class mainteleop extends LinearOpMode {
         final double stickDeadband = 0.05;
 
         waitForStart();
-        odometry.start();
+        odometry.start(startX, startY, startHeading);
 
         while (opModeIsActive()) {
             odometry.update();
             shooter.update();
+            shooter.updateTarget(odometry.fieldX(), odometry.fieldY(), team);
 
-            if (gamepad1.options) odometry.resetHeading();
+            if (gamepad1.options) odometry.resetHeading(startHeading);
 
             double sx = gamepad1.left_stick_x;
             double sy = -gamepad1.left_stick_y;
@@ -46,30 +49,34 @@ public class mainteleop extends LinearOpMode {
                 drive.driveRobotCentric(sx, sy, turn);
             }
 
-            if (gamepad2.right_trigger > 0.5) {
+            if (gamepad2.right_bumper) {
                 shooter.spinUp();
+                intake.run(1);
             } else {
                 shooter.stop();
-            }
-
-            if (gamepad2.left_bumper) {
-                intake.run(-1);
-            } else if (gamepad2.left_trigger > 0.05) {
-                intake.run(gamepad2.left_trigger);
-            } else {
-                intake.stop();
+                if (gamepad2.left_bumper) {
+                    intake.run(-1);
+                } else if (gamepad2.left_trigger > 0.05) {
+                    intake.run(gamepad2.left_trigger);
+                } else {
+                    intake.stop();
+                }
             }
 
             double turretInput = gamepad2.left_stick_x;
             turret.setPower(Math.abs(turretInput) > stickDeadband ? turretInput : 0);
 
             telemetry.addData("Mode", fieldCentric ? "FIELD-CENTRIC" : "ROBOT-CENTRIC");
+            telemetry.addData("Team", team);
             telemetry.addData("X right (in)", odometry.x());
             telemetry.addData("Y forward (in)", odometry.y());
             telemetry.addData("Heading (deg)", odometry.headingDegrees());
+            telemetry.addData("Turret angle (deg)", Math.toDegrees(turret.getAngle()));
+            telemetry.addData("Hive distance (in)", shooter.getHiveDistance());
+            telemetry.addData("Shot reachable", shooter.isReachable());
             telemetry.addData("Shooter VELOCITY", shooter.getVelocity());
-            telemetry.addData("TARGET shooter", Shooter.targetShooter);
-//            telemetry.addData("Intake VELOCITY", intake.getVelocity());
+            telemetry.addData("TARGET shooter", shooter.getCurrentTarget());
+            telemetry.addData("Intake VELOCITY", intake.getVelocity());
             telemetry.update();
         }
 

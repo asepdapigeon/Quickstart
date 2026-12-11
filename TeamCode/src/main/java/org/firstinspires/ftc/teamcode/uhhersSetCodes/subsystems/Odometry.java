@@ -37,5 +37,19 @@ public class Odometry {
         update();
     }
 
+    public void start(double x, double y, double headingRadians) {
+        localizer.setPose(new Pose(x, y, headingRadians));
+        update();
+    }
+
+    public void resetHeading(double headingRadians) {
+        localizer.setPose(new Pose(pose.x(), pose.y(), headingRadians));
+        update();
+    }
+
+    public double fieldX() { return pose.x(); }
+
+    public double fieldY() { return pose.y(); }
+
     public Pose pedroPose() { return pose; }
 }
