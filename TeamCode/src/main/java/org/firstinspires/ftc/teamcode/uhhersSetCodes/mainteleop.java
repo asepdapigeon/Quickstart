@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.uhhersSetCodes;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.uhhersSetCodes.subsystems.Drive;
 import org.firstinspires.ftc.teamcode.uhhersSetCodes.subsystems.Intake;
@@ -11,18 +10,15 @@ import org.firstinspires.ftc.teamcode.uhhersSetCodes.subsystems.Odometry;
 import org.firstinspires.ftc.teamcode.uhhersSetCodes.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.uhhersSetCodes.subsystems.Turret;
 
-@TeleOp(name="uhhersOP", group="Linear OpMode")
-public class mainteleop extends LinearOpMode {
+public abstract class mainteleop extends LinearOpMode {
+    protected Turret.Team team;
+    protected boolean fieldCentric = true;
+    protected double startX;
+    protected double startY;
+    protected double startHeading;
+
     public void runOpMode() {
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
-
-        final boolean fieldCentric = true;
-        final Turret.Team team = Turret.Team.RED;
-
-        // TODO: placeholder start pose in field coordinates (inches, radians). Set to where the robot starts.
-        final double startX = 0;
-        final double startY = 0;
-        final double startHeading = 0;
 
         Drive drive = new Drive(hardwareMap);
         Odometry odometry = new Odometry(hardwareMap);
@@ -52,21 +48,21 @@ public class mainteleop extends LinearOpMode {
                 drive.driveRobotCentric(sx, sy, turn);
             }
 
-            if (gamepad2.right_trigger > 0.5) {
+            if (gamepad2.right_bumper) {
                 shooter.spinUp();
+                intake.run(1);
             } else {
                 shooter.stop();
+                if (gamepad2.left_bumper) {
+                    intake.run(-1);
+                } else if (gamepad2.left_trigger > 0.05) {
+                    intake.run(gamepad2.left_trigger);
+                } else {
+                    intake.stop();
+                }
             }
 
-            if (gamepad2.left_bumper) {
-                intake.run(-1);
-            } else if (gamepad2.left_trigger > 0.05) {
-                intake.run(gamepad2.left_trigger);
-            } else {
-                intake.stop();
-            }
-
-            boolean aiming = gamepad2.right_bumper;
+            boolean aiming = gamepad2.right_trigger > 0.5;
             if (aiming) {
                 turret.aimAtNearest(odometry.fieldX(), odometry.fieldY(), odometry.heading(), team);
             } else {
