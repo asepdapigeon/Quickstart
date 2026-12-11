@@ -34,6 +34,7 @@ public abstract class mainteleop extends LinearOpMode {
         while (opModeIsActive()) {
             odometry.update();
             shooter.update();
+            shooter.updateTarget(odometry.fieldX(), odometry.fieldY(), team);
 
             if (gamepad1.options) odometry.resetHeading(startHeading);
 
@@ -62,25 +63,19 @@ public abstract class mainteleop extends LinearOpMode {
                 }
             }
 
-            boolean aiming = gamepad2.right_trigger > 0.5;
-            if (aiming) {
-                turret.aimAtNearest(odometry.fieldX(), odometry.fieldY(), odometry.heading(), team);
-            } else {
-                double turretInput = gamepad2.left_stick_x;
-                turret.setPower(Math.abs(turretInput) > stickDeadband ? turretInput : 0);
-            }
+            double turretInput = gamepad2.left_stick_x;
+            turret.setPower(Math.abs(turretInput) > stickDeadband ? turretInput : 0);
 
             telemetry.addData("Mode", fieldCentric ? "FIELD-CENTRIC" : "ROBOT-CENTRIC");
             telemetry.addData("Team", team);
             telemetry.addData("X right (in)", odometry.x());
             telemetry.addData("Y forward (in)", odometry.y());
             telemetry.addData("Heading (deg)", odometry.headingDegrees());
-            telemetry.addData("Turret AIMING", aiming);
             telemetry.addData("Turret angle (deg)", Math.toDegrees(turret.getAngle()));
-            telemetry.addData("Aim target X", turret.getTargetX());
-            telemetry.addData("Aim target Y", turret.getTargetY());
+            telemetry.addData("Hive distance (in)", shooter.getHiveDistance());
+            telemetry.addData("Shot reachable", shooter.isReachable());
             telemetry.addData("Shooter VELOCITY", shooter.getVelocity());
-            telemetry.addData("TARGET shooter", Shooter.targetShooter);
+            telemetry.addData("TARGET shooter", shooter.getCurrentTarget());
             telemetry.addData("Intake VELOCITY", intake.getVelocity());
             telemetry.update();
         }

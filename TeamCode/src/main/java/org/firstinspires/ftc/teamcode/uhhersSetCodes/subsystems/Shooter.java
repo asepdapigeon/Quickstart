@@ -22,8 +22,25 @@ public class Shooter {
     public static double[] audienceHiveBlue = {83, 60};
     public static double[] counterAudienceHiveBlue = {83, 86};
 
+    public static double launchAngleDegrees = 20.4;
+    public static double exitHeight = 15;
+    public static double flywheelDiameterInches = 96 / 25.4;
+    public static double ticksPerRevolution = 28;
+    public static double motorGearTeeth = 36;
+    public static double wheelGearTeeth = 46;
+    public static double maxTicksPerSecond = 2800;
+
+    // TODO: placeholder efficiency (1.0 = ideal). Measure it from test shots and correct it later.
+    public static double efficiency = 1.0;
+
+    private static final double GRAVITY = 386.1;
+
     private final DcMotorEx launcher;
     private double lastP = Double.NaN, lastI = Double.NaN, lastD = Double.NaN, lastF = Double.NaN;
+
+    private double currentTarget = targetShooter;
+    private double hiveDistance = 0;
+    private boolean reachable = false;
 
     public Shooter(HardwareMap hardwareMap) {
         launcher = hardwareMap.get(DcMotorEx.class, "Shooter");
@@ -42,8 +59,39 @@ public class Shooter {
         }
     }
 
+    public static double distanceToNearestHive(double robotX, double robotY, Turret.Team team) {
+        double[] a = team == Turret.Team.RED ? audienceHiveRed : audienceHiveBlue;
+        double[] b = team == Turret.Team.RED ? counterAudienceHiveRed : counterAudienceHiveBlue;
+        return Math.min(Math.hypot(a[0] - robotX, a[1] - robotY), Math.hypot(b[0] - robotX, b[1] - robotY));
+    }
+
+    public double ticksForDistance(double distance) {
+        double theta = Math.toRadians(launchAngleDegrees);
+        double heightGain = hiveUntipped - exitHeight;
+        double denominator = 2 * Math.pow(Math.cos(theta), 2) * (distance * Math.tan(theta) - heightGain);
+        if (denominator <= 0) return Double.NaN;
+
+        double ballSpeed = Math.sqrt(GRAVITY * distance * distance / denominator);
+        double gearRatio = motorGearTeeth / wheelGearTeeth;
+        double inchesPerSecondPerTick = 0.5 * Math.PI * flywheelDiameterInches * gearRatio / ticksPerRevolution;
+        return ballSpeed / (efficiency * inchesPerSecondPerTick);
+    }
+
+    public void updateTarget(double robotX, double robotY, Turret.Team team) {
+        hiveDistance = distanceToNearestHive(robotX, robotY, team);
+        double ticks = ticksForDistance(hiveDistance);
+
+        if (Double.isNaN(ticks) || ticks > maxTicksPerSecond) {
+            reachable = false;
+            currentTarget = Double.isNaN(ticks) ? targetShooter : maxTicksPerSecond;
+        } else {
+            reachable = true;
+            currentTarget = ticks;
+        }
+    }
+
     public void spinUp() {
-        launcher.setVelocity(targetShooter);
+        launcher.setVelocity(currentTarget);
     }
 
     public void stop() {
@@ -52,5 +100,17 @@ public class Shooter {
 
     public double getVelocity() {
         return launcher.getVelocity();
+    }
+
+    public double getCurrentTarget() {
+        return currentTarget;
+    }
+
+    public double getHiveDistance() {
+        return hiveDistance;
+    }
+
+    public boolean isReachable() {
+        return reachable;
     }
 }
