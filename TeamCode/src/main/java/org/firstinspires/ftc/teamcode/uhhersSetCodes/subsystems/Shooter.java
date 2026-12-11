@@ -14,6 +14,13 @@ public class Shooter {
     public static double kD = 0;
     public static double kF = 0;
     public static double targetShooter = 1800.0;
+    public static double hiveUntipped = 53.5;
+
+    // TODO: placeholder aim points [x, y]. Correct these values later.
+    public static double[] audienceHiveRed = {57, 60};
+    public static double[] counterAudienceHiveRed = {57, 86};
+    public static double[] audienceHiveBlue = {83, 60};
+    public static double[] counterAudienceHiveBlue = {83, 86};
 
     private final DcMotorEx launcher;
     private double lastP = Double.NaN, lastI = Double.NaN, lastD = Double.NaN, lastF = Double.NaN;

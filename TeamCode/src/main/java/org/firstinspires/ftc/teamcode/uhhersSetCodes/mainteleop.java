@@ -17,6 +17,12 @@ public class mainteleop extends LinearOpMode {
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
         final boolean fieldCentric = true;
+        final Turret.Team team = Turret.Team.RED;
+
+        // TODO: placeholder start pose in field coordinates (inches, radians). Set to where the robot starts.
+        final double startX = 0;
+        final double startY = 0;
+        final double startHeading = 0;
 
         Drive drive = new Drive(hardwareMap);
         Odometry odometry = new Odometry(hardwareMap);
@@ -27,13 +33,13 @@ public class mainteleop extends LinearOpMode {
         final double stickDeadband = 0.05;
 
         waitForStart();
-        odometry.start();
+        odometry.start(startX, startY, startHeading);
 
         while (opModeIsActive()) {
             odometry.update();
             shooter.update();
 
-            if (gamepad1.options) odometry.resetHeading();
+            if (gamepad1.options) odometry.resetHeading(startHeading);
 
             double sx = gamepad1.left_stick_x;
             double sy = -gamepad1.left_stick_y;
@@ -60,13 +66,23 @@ public class mainteleop extends LinearOpMode {
                 intake.stop();
             }
 
-            double turretInput = gamepad2.left_stick_x;
-            turret.setPower(Math.abs(turretInput) > stickDeadband ? turretInput : 0);
+            boolean aiming = gamepad2.right_bumper;
+            if (aiming) {
+                turret.aimAtNearest(odometry.fieldX(), odometry.fieldY(), odometry.heading(), team);
+            } else {
+                double turretInput = gamepad2.left_stick_x;
+                turret.setPower(Math.abs(turretInput) > stickDeadband ? turretInput : 0);
+            }
 
             telemetry.addData("Mode", fieldCentric ? "FIELD-CENTRIC" : "ROBOT-CENTRIC");
+            telemetry.addData("Team", team);
             telemetry.addData("X right (in)", odometry.x());
             telemetry.addData("Y forward (in)", odometry.y());
             telemetry.addData("Heading (deg)", odometry.headingDegrees());
+            telemetry.addData("Turret AIMING", aiming);
+            telemetry.addData("Turret angle (deg)", Math.toDegrees(turret.getAngle()));
+            telemetry.addData("Aim target X", turret.getTargetX());
+            telemetry.addData("Aim target Y", turret.getTargetY());
             telemetry.addData("Shooter VELOCITY", shooter.getVelocity());
             telemetry.addData("TARGET shooter", Shooter.targetShooter);
             telemetry.addData("Intake VELOCITY", intake.getVelocity());
