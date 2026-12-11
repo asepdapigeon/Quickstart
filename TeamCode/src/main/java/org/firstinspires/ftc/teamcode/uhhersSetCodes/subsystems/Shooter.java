@@ -22,7 +22,7 @@ public class Shooter {
     public static double[] audienceHiveBlue = {83, 60};
     public static double[] counterAudienceHiveBlue = {83, 86};
 
-    public static double launchAngleDegrees = 20.4;
+    public static double launchAngleDegrees = 69.6;
     public static double exitHeight = 15;
     public static double flywheelDiameterInches = 96 / 25.4;
     public static double ticksPerRevolution = 28;
