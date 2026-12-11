@@ -69,7 +69,7 @@ public class mainteleop extends LinearOpMode {
             telemetry.addData("Heading (deg)", odometry.headingDegrees());
             telemetry.addData("Shooter VELOCITY", shooter.getVelocity());
             telemetry.addData("TARGET shooter", Shooter.targetShooter);
-            telemetry.addData("Intake VELOCITY", intake.getVelocity());
+//            telemetry.addData("Intake VELOCITY", intake.getVelocity());
             telemetry.update();
         }
 

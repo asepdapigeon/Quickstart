@@ -9,11 +9,11 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 @Config
 public class Shooter {
-    public static double kP = 0;
+    public static double kP = 15;
     public static double kI = 0;
     public static double kD = 0;
-    public static double kF = 0;
-    public static double targetShooter = 1800.0;
+    public static double kF = 15.7;
+    public static double targetShooter = 900.0;
 
     private final DcMotorEx launcher;
     private double lastP = Double.NaN, lastI = Double.NaN, lastD = Double.NaN, lastF = Double.NaN;
@@ -22,6 +22,7 @@ public class Shooter {
         launcher = hardwareMap.get(DcMotorEx.class, "Shooter");
         launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         launcher.setDirection(DcMotorSimple.Direction.FORWARD);
+//        launcher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         update();
     }
 
