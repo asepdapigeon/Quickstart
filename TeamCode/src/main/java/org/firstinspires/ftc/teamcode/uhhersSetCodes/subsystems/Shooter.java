@@ -46,6 +46,7 @@ public class Shooter {
         launcher = hardwareMap.get(DcMotorEx.class, "Shooter");
         launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         launcher.setDirection(DcMotorSimple.Direction.FORWARD);
+//        launcher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         update();
     }
 

@@ -25,20 +25,21 @@ public class testnumberone extends LinearOpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(56.6795, 8.3397, 90);
-    private final Pose path1 = poseFactory.of(14.2125, 46.3619, 180);
+    private final Pose start = poseFactory.of(55.1507, 8.8493, 90);
+    private final Pose path1 = poseFactory.of(11.3247, 17.4844, -90);
     private final Pose path1Control1 = poseFactory.of(40.2548, 40.7641, 0);
-    private final Pose point2 = poseFactory.of(8.4314, 46.5026, -180);
-    private final Pose point3Start = poseFactory.of(8.4314, 46.5026, 0);
-    private final Pose point3 = poseFactory.of(56.9873, 8.3319, 0);
+    private final Pose point2 = poseFactory.of(11.3191, 11.34, -90);
+    private final Pose point3 = poseFactory.of(10.4434, 106.5156, -90);
     private final Pose point3Control1 = poseFactory.of(52.0247, 39.1581, 0);
+    private final Pose point4 = poseFactory.of(46.7068, 127.5077, -149.9343);
 
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
                 follow(follower, path1()),
                 follow(follower, path2()),
-                follow(follower, path3())
+                follow(follower, path3()),
+                follow(follower, path4())
         );
     }
 
@@ -53,7 +54,6 @@ public class testnumberone extends LinearOpMode {
         schedule(autoRoutine());
 
         while (opModeIsActive()) {
-            follower.hold(Pose.zero());
             follower.update();
             Scheduler.execute();
 
@@ -79,6 +79,10 @@ public class testnumberone extends LinearOpMode {
     }
 
     public Path path3() {
-        return Paths.curve(point3Start, point3Control1, point3).linear(point3Start, point3);
+        return Paths.curve(point2, point3Control1, point3).constant(point3);
+    }
+
+    public Path path4() {
+        return Paths.line(point3, point4).reverseTangent();
     }
 }

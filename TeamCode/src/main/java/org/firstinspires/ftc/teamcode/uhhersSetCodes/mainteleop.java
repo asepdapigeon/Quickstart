@@ -86,7 +86,7 @@ public abstract class mainteleop extends LinearOpMode {
             telemetry.addData("Shot reachable", shooter.isReachable());
             telemetry.addData("Shooter VELOCITY", shooter.getVelocity());
             telemetry.addData("TARGET shooter", shooter.getCurrentTarget());
-            telemetry.addData("Intake VELOCITY", intake.getVelocity());
+//            telemetry.addData("Intake VELOCITY", intake.getVelocity());
             telemetry.update();
         }
 
