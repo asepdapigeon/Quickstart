@@ -9,10 +9,10 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 @Config
 public class Shooter {
-    public static double kP = 15;
+    public static double kP = 0;
     public static double kI = 0;
     public static double kD = 0;
-    public static double kF = 15.7;
+    public static double kF = 0;
     public static double targetShooter = 1800.0;
     public static double hiveUntipped = 53.5;
 
@@ -22,7 +22,7 @@ public class Shooter {
     public static double[] audienceHiveBlue = {83, 60};
     public static double[] counterAudienceHiveBlue = {83, 86};
 
-    public static double launchAngleDegrees = 69.6;
+    public static double launchAngleDegrees = 20.4;
     public static double exitHeight = 15;
     public static double flywheelDiameterInches = 96 / 25.4;
     public static double ticksPerRevolution = 28;

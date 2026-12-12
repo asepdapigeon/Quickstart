@@ -14,8 +14,12 @@ public class Turret {
     public static double[] audienceHiveBlue = {83, 60};
     public static double[] counterAudienceHiveBlue = {83, 86};
 
-    // TODO: placeholder turret values. Set ticksPerRadian from your encoder and gear ratio (negative flips direction), then tune kP.
-    public static double ticksPerRadian = 1000;
+    public static double ticksPerRevolution = 28;
+    public static double motorGearTeeth = 20;
+    public static double turretGearTeeth = 40;
+    public static boolean reversed = false;
+
+    // TODO: placeholder turret values. Tune kP and maxPower.
     public static double kP = 1.0;
     public static double maxPower = 0.6;
     public static double minAngle = -Math.PI;
@@ -26,7 +30,7 @@ public class Turret {
 
     public Turret(HardwareMap hardwareMap) {
         turret = hardwareMap.get(DcMotorEx.class, "Turret");
-        turret.setDirection(DcMotorSimple.Direction.FORWARD);
+        turret.setDirection(reversed ? DcMotorSimple.Direction.REVERSE : DcMotorSimple.Direction.FORWARD);
         turret.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         turret.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }
@@ -40,7 +44,7 @@ public class Turret {
     }
 
     public double getAngle() {
-        return turret.getCurrentPosition() / ticksPerRadian;
+        return turret.getCurrentPosition() / ticksPerRadian();
     }
 
     public void aimAtNearest(double robotX, double robotY, double robotHeading, Team team) {
@@ -69,6 +73,10 @@ public class Turret {
 
     public double getTargetY() {
         return targetY;
+    }
+
+    private static double ticksPerRadian() {
+        return ticksPerRevolution * (turretGearTeeth / motorGearTeeth) / (2 * Math.PI);
     }
 
     private static double distance(double x, double y, double[] p) {

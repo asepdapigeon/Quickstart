@@ -10,9 +10,10 @@ public class BlueTeleOp extends mainteleop {
         team = Turret.Team.BLUE;
         fieldCentric = true;
 
-        // TODO: placeholder blue start pose in field coordinates (inches, radians). Set to where the robot starts.
-        startX = 0;
-        startY = 0;
+        startX = 55.6;
+        startY = 9.1;
+
+        // TODO: placeholder start heading in radians. Set to the way the robot faces at the start.
         startHeading = 0;
     }
 }
