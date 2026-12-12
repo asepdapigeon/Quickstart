@@ -11,11 +11,12 @@ public class Intake {
     public static double power = 0;
     public static double targetIntake = 1800.0;
 
-    private final DcMotor intake;
+    private final DcMotorEx intake;
 
     public Intake(HardwareMap hardwareMap) {
-        intake = hardwareMap.get(DcMotor.class, "Intake");
+        intake = hardwareMap.get(DcMotorEx.class, "Intake");
         intake.setDirection(DcMotorSimple.Direction.FORWARD);
+        intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }
 
     public void run() {
@@ -29,8 +30,4 @@ public class Intake {
     public void stop() {
         intake.setPower(0);
     }
-
-//    public double getVelocity() {
-//        return intake.getVelocity();
-//    }
 }

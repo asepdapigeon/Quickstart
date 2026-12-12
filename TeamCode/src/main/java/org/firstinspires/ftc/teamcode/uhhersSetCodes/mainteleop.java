@@ -27,6 +27,7 @@ public abstract class mainteleop extends LinearOpMode {
         Turret turret = new Turret(hardwareMap);
 
         final double stickDeadband = 0.05;
+        final double turretManualPower = 0.5;
 
         waitForStart();
         odometry.start(startX, startY, startHeading);
@@ -43,7 +44,7 @@ public abstract class mainteleop extends LinearOpMode {
             if (Math.hypot(sx, sy) < stickDeadband) { sx = 0; sy = 0; }
             double turn = Math.abs(gamepad1.right_stick_x) > stickDeadband ? gamepad1.right_stick_x : 0;
 
-            boolean aiming = gamepad2.right_trigger > 0.5;
+            boolean aiming = gamepad1.right_trigger > 0.5;
             double aimError = 0;
             if (aiming) {
                 double hiveHeading = Shooter.headingToNearestHive(odometry.fieldX(), odometry.fieldY(), team);
@@ -57,22 +58,27 @@ public abstract class mainteleop extends LinearOpMode {
                 drive.driveRobotCentric(sx, sy, turn);
             }
 
-            if (gamepad2.right_bumper) {
+            if (gamepad1.right_bumper) {
                 shooter.spinUp();
                 intake.run(1);
             } else {
                 shooter.stop();
-                if (gamepad2.left_bumper) {
+                if (gamepad1.left_bumper) {
                     intake.run(-1);
-                } else if (gamepad2.left_trigger > 0.05) {
-                    intake.run(gamepad2.left_trigger);
+                } else if (gamepad1.left_trigger > 0.05) {
+                    intake.run(gamepad1.left_trigger);
                 } else {
                     intake.stop();
                 }
             }
 
-            double turretInput = gamepad2.left_stick_x;
-            turret.setPower(Math.abs(turretInput) > stickDeadband ? turretInput : 0);
+            if (gamepad1.dpad_left) {
+                turret.setPower(-turretManualPower);
+            } else if (gamepad1.dpad_right) {
+                turret.setPower(turretManualPower);
+            } else {
+                turret.stop();
+            }
 
             telemetry.addData("Mode", fieldCentric ? "FIELD-CENTRIC" : "ROBOT-CENTRIC");
             telemetry.addData("Team", team);
@@ -86,7 +92,6 @@ public abstract class mainteleop extends LinearOpMode {
             telemetry.addData("Shot reachable", shooter.isReachable());
             telemetry.addData("Shooter VELOCITY", shooter.getVelocity());
             telemetry.addData("TARGET shooter", shooter.getCurrentTarget());
-//            telemetry.addData("Intake VELOCITY", intake.getVelocity());
             telemetry.update();
         }
 
