@@ -1,9 +1,16 @@
 package org.firstinspires.ftc.teamcode.uhhersSetCodes.subsystems;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+@Config
 public class Drive {
+    // TODO: placeholder heading-aim values. Tune kPAim and maxAimTurn on the robot.
+    public static double kPAim = 1.5;
+    public static double maxAimTurn = 0.6;
+    public static double aimToleranceDegrees = 1.5;
+
     private final DcMotor frontLeft, frontRight, backLeft, backRight;
 
     public Drive(HardwareMap hardwareMap) {
@@ -48,6 +55,16 @@ public class Drive {
         double rx = x * Math.cos(heading) + y * Math.sin(heading);
         double ry = -x * Math.sin(heading) + y * Math.cos(heading);
         driveRobotCentric(rx, ry, turn);
+    }
+
+    public static double wrapAngle(double angle) {
+        return Math.atan2(Math.sin(angle), Math.cos(angle));
+    }
+
+    public double turnForHeadingError(double errorRadians) {
+        if (Math.abs(errorRadians) < Math.toRadians(aimToleranceDegrees)) return 0;
+        double turn = -kPAim * errorRadians;
+        return Math.max(-maxAimTurn, Math.min(maxAimTurn, turn));
     }
 
     public void stop() {

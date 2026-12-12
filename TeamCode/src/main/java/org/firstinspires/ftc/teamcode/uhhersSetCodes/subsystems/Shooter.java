@@ -59,10 +59,20 @@ public class Shooter {
         }
     }
 
-    public static double distanceToNearestHive(double robotX, double robotY, Turret.Team team) {
+    public static double[] nearestHive(double robotX, double robotY, Turret.Team team) {
         double[] a = team == Turret.Team.RED ? audienceHiveRed : audienceHiveBlue;
         double[] b = team == Turret.Team.RED ? counterAudienceHiveRed : counterAudienceHiveBlue;
-        return Math.min(Math.hypot(a[0] - robotX, a[1] - robotY), Math.hypot(b[0] - robotX, b[1] - robotY));
+        return Math.hypot(a[0] - robotX, a[1] - robotY) <= Math.hypot(b[0] - robotX, b[1] - robotY) ? a : b;
+    }
+
+    public static double distanceToNearestHive(double robotX, double robotY, Turret.Team team) {
+        double[] hive = nearestHive(robotX, robotY, team);
+        return Math.hypot(hive[0] - robotX, hive[1] - robotY);
+    }
+
+    public static double headingToNearestHive(double robotX, double robotY, Turret.Team team) {
+        double[] hive = nearestHive(robotX, robotY, team);
+        return Math.atan2(hive[1] - robotY, hive[0] - robotX);
     }
 
     public double ticksForDistance(double distance) {

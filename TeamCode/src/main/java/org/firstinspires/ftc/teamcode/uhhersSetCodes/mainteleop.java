@@ -43,6 +43,14 @@ public abstract class mainteleop extends LinearOpMode {
             if (Math.hypot(sx, sy) < stickDeadband) { sx = 0; sy = 0; }
             double turn = Math.abs(gamepad1.right_stick_x) > stickDeadband ? gamepad1.right_stick_x : 0;
 
+            boolean aiming = gamepad2.right_trigger > 0.5;
+            double aimError = 0;
+            if (aiming) {
+                double hiveHeading = Shooter.headingToNearestHive(odometry.fieldX(), odometry.fieldY(), team);
+                aimError = Drive.wrapAngle(hiveHeading - odometry.heading());
+                turn = drive.turnForHeadingError(aimError);
+            }
+
             if (fieldCentric) {
                 drive.driveFieldCentric(sx, sy, turn, odometry.heading());
             } else {
@@ -63,23 +71,17 @@ public abstract class mainteleop extends LinearOpMode {
                 }
             }
 
-            boolean aiming = gamepad2.right_trigger > 0.5;
-            if (aiming) {
-                turret.aimAtNearest(odometry.fieldX(), odometry.fieldY(), odometry.heading(), team);
-            } else {
-                double turretInput = gamepad2.left_stick_x;
-                turret.setPower(Math.abs(turretInput) > stickDeadband ? turretInput : 0);
-            }
+            double turretInput = gamepad2.left_stick_x;
+            turret.setPower(Math.abs(turretInput) > stickDeadband ? turretInput : 0);
 
             telemetry.addData("Mode", fieldCentric ? "FIELD-CENTRIC" : "ROBOT-CENTRIC");
             telemetry.addData("Team", team);
             telemetry.addData("X right (in)", odometry.x());
             telemetry.addData("Y forward (in)", odometry.y());
             telemetry.addData("Heading (deg)", odometry.headingDegrees());
-            telemetry.addData("Turret AIMING", aiming);
+            telemetry.addData("Robot AIMING", aiming);
+            telemetry.addData("Aim heading error (deg)", Math.toDegrees(aimError));
             telemetry.addData("Turret angle (deg)", Math.toDegrees(turret.getAngle()));
-            telemetry.addData("Aim target X", turret.getTargetX());
-            telemetry.addData("Aim target Y", turret.getTargetY());
             telemetry.addData("Hive distance (in)", shooter.getHiveDistance());
             telemetry.addData("Shot reachable", shooter.isReachable());
             telemetry.addData("Shooter VELOCITY", shooter.getVelocity());
