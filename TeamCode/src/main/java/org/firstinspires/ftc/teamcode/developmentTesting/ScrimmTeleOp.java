@@ -67,7 +67,6 @@ public class ScrimmTeleOp extends LinearOpMode {
                 turret.setPower(-0.3);
             } else if (gamepad1.dpad_right) {
                 turret.setPower(0.3);
-            } else
             } else {
                 turret.setPower(0);
             }
