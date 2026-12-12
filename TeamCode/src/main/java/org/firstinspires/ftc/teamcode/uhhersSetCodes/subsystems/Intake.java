@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 @Config
 public class Intake {
-    public static double power = 0;
+    public static double power = 1;
     public static double targetIntake = 1800.0;
 
     private final DcMotorEx intake;

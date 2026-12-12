@@ -1,8 +1,7 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.developmentTesting;
 
 import static com.pedropathing.api.Paths.*;
 import com.pedropathing.api.Paths;
-
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
@@ -17,29 +16,29 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.uhhersSetCodes.subsystems.Intake;
+import org.firstinspires.ftc.teamcode.uhhersSetCodes.subsystems.Shooter;
 
 @Autonomous(name = "AutoPath", group = "Autonomous")
 public class testnumberone extends LinearOpMode {
 
     private Follower follower;
+    private static Shooter shooter;
+    private static Intake intake;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(55.1507, 8.8493, 90);
-    private final Pose path1 = poseFactory.of(11.3247, 17.4844, -90);
-    private final Pose path1Control1 = poseFactory.of(40.2548, 40.7641, 0);
-    private final Pose point2 = poseFactory.of(11.3191, 11.34, -90);
-    private final Pose point3 = poseFactory.of(10.4434, 106.5156, -90);
-    private final Pose point3Control1 = poseFactory.of(52.0247, 39.1581, 0);
-    private final Pose point4 = poseFactory.of(46.7068, 127.5077, -149.9343);
+    private final Pose start = poseFactory.of(55.1507, 9.6987, 90);
+    private final Pose point1 = poseFactory.of(55.0356, 9.5461, 90);
+    private final Pose point2 = poseFactory.of(8.5749, 106.5156, 90);
+    private final Pose point2Control1 = poseFactory.of(17.0319, 32.1936, 0);
 
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
+//                tryshoot(),
                 follow(follower, path1()),
-                follow(follower, path2()),
-                follow(follower, path3()),
-                follow(follower, path4())
+                follow(follower, path2())
         );
     }
 
@@ -47,6 +46,7 @@ public class testnumberone extends LinearOpMode {
     public void runOpMode() {
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
+        shooter = new Shooter(hardwareMap);
         follower.setPose(start);
         follower.update();
 
@@ -71,18 +71,29 @@ public class testnumberone extends LinearOpMode {
     }
 
     public Path path1() {
-        return Paths.curve(start, path1Control1, path1).linear(start, path1);
+        return Paths.line(start, point1).constant(point1);
     }
 
     public Path path2() {
-        return Paths.line(path1, point2).constant(point2);
+        return Paths.curve(point1, point2Control1, point2).constant(point2);
     }
-
-    public Path path3() {
-        return Paths.curve(point2, point3Control1, point3).constant(point3);
-    }
-
-    public Path path4() {
-        return Paths.line(point3, point4).reverseTangent();
-    }
+//    public void tryshoot() {
+//        shooter.spinUp();
+//        sleep(2000);
+//        intake.run(0.5);
+//        sleep(5000);
+//    }
+//    public static Command shootMultiple(double target) {
+//        return Command.build()
+//                .setStart(() -> {})
+//                .setExecute(() -> {
+//                    shooter.spinUp();
+//                    waitMs(2000);
+//                    intake.run(0.5);
+//                    waitMs(5000);
+//                })
+//                .setDone(() -> Math.abs(target - armMotor.getCurrentPosition()) < 10)
+//                .setEnd(endCondition -> armMotor.setPower(0))
+//                .requiring(shooter);
+//    }
 }
