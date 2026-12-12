@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 public class Turret {
     public enum Team { RED, BLUE }
@@ -14,7 +15,12 @@ public class Turret {
     public static double[] audienceHiveBlue = {83, 60};
     public static double[] counterAudienceHiveBlue = {83, 86};
 
-    public static double ticksPerRevolution = 28;
+    public static double kP = 15;
+    public static double kI = 0;
+    public static double kD = 0;
+    public static double kF = 15.7;
+
+    public static double ticksPerRevolution = 537.7;
     public static double motorGearTeeth = 20;
     public static double turretGearTeeth = 40;
     public static boolean reversed = false;
@@ -25,7 +31,8 @@ public class Turret {
         turret = hardwareMap.get(DcMotorEx.class, "Turret");
         turret.setDirection(reversed ? DcMotorSimple.Direction.REVERSE : DcMotorSimple.Direction.FORWARD);
         turret.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        turret.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        turret.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        turret.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(kP, kI, kD, kF));
     }
 
     public void setPower(double power) {
